@@ -368,7 +368,7 @@ subset_category %>%
 ```
 
 ```{r}
-fig3_subset <- df %>% subset(direction == "above10") %>% #subset(cluster=="Cluster3") %>%
+fig3_subset <- df %>% subset(direction == "below10") %>% #subset(cluster=="Cluster3") %>%
   #mutate(`term description` = fct_reorder(`term description`, `ratio`)) %>%
   mutate(`term description` = fct_reorder(`term description`, `observed gene count`)) %>%
   subset(!`#category` == "CO") %>%
@@ -378,13 +378,16 @@ fig3_subset <- df %>% subset(direction == "above10") %>% #subset(cluster=="Clust
 # fig3_subset_edited <- write_xlsx("data/WGBS/GOenrich/Above10/Cluster_fig3_terms_edited.xlsx")
 
 string_summary <- read_xlsx("data/WGBS/GOenrich/STRING_summary_edited.xlsx") %>% 
-  subset(direction == "above10") %>% subset(!`#category` == "CO") %>%
+  subset(direction == "below10") %>% subset(!`#category` == "CO") %>%
   subset(!`#category` == "CC") 
 
 subset_summary <- fig3_subset %>%
   left_join(., string_summary %>% dplyr::select(cluster, `term ID`, `term description`, group1, group2)) %>%
-    mutate(cluster = factor(cluster, levels = c("Cluster4", "Cluster1", "Cluster5",
-                                              "Cluster2", "Cluster3", "Cluster6"))) %>%
+    # mutate(cluster = factor(cluster, levels = c("Cluster4", "Cluster1", "Cluster5",
+    #                                           "Cluster2", "Cluster3", "Cluster6"))) %>%
+  
+    mutate(cluster = factor(cluster, levels = c("Cluster5", "Cluster6", "Cluster1",
+                                              "Cluster3", "Cluster4", "Cluster2"))) %>%
 
   group_by(cluster, `#category`, group1, group2) %>% 
   reframe(`observed gene count` = (`observed gene count`)) %>%
@@ -392,14 +395,22 @@ subset_summary <- fig3_subset %>%
   arrange(`#category`, group1, group2, `observed gene count`) %>%
   mutate(label = fct_inorder(label))
 
-subset_summary2 <- subset_summary %>% filter(!is.na(group2)) %>% 
-  dplyr::group_by(cluster, `#category`, group2) %>%
-  reframe(sum = (`observed gene count`)) %>%
-  arrange(`#category`, group2, sum) %>%
-  mutate(group2 = fct_inorder(group2))
+subset_summary2 <- subset_summary %>% #filter(!is.na(group2)) %>% 
+
+  group_by(cluster) %>%
+  mutate(label = if_else(grepl("UniProt", label), 
+            paste0("UniProt: ", 
+            paste(unique(sub("UniProt: ", "", label[grepl("UniProt", label)])), 
+                  collapse = ", ")), label)) %>% 
+  distinct() %>% ungroup() %>%
+  
+  dplyr::group_by(cluster, `#category`, label) %>%
+  reframe(sum = sum(`observed gene count`)) %>%
+  arrange(`#category`, label, sum) %>%
+  mutate(label = fct_inorder(label)) 
 
 subset_summary2 %>% mutate(x="x") %>%
-  ggplot(aes(x = x, y = group2)) + #log10(ratio)
+  ggplot(aes(x = x, y = label)) + #log10(ratio)
   
   # geom_point(aes(size=(sum), fill=cluster), alpha=0.75, shape=21,
   #            #position = position_jitter(width = 0.15,  height = 0)
@@ -411,7 +422,7 @@ subset_summary2 %>% mutate(x="x") %>%
     groupOnX = TRUE      # since x is constant
   ) +
   
-  scale_fill_manual(values = sub_category_above_colors) + 
+  scale_fill_manual(values = sub_category_below_colors) + 
   labs(
     y = "",
     x = "",
@@ -433,7 +444,7 @@ subset_summary2 %>% mutate(x="x") %>%
     axis.title.x = element_text(margin = margin(t=10), size=12, face="bold")
   )
 
-ggsave("data/figures/Enrichment_above10_bycluster_group2.png", width=5.75, height=10)
+ggsave("data/figures/Enrichment_below10_bycluster_group2.png", width=7, height=14)
 ```
 
 

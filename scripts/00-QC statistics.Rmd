@@ -89,6 +89,7 @@ fastqc_data <- left_join(fastqc_data, meta, by = "Plug_ID")
 ```{r}
 data %>% 
   gather("metric", "value", 2:19) %>%
+  subset(!metric == "Q: Aligned (%)") %>%
   ggplot(., aes(x=ploidy, y=value)) + 
   geom_boxplot(aes(color = ploidy), outlier.shape=NA, fill=NA) + 
   geom_jitter(aes(fill = ploidy), width=0.15, color='black', shape=21, shape=2, alpha=0.4) +

@@ -508,6 +508,24 @@ ggplot(meth_levels_clusters_ordered,
   )
 
 ggsave("data/figures/Directional_pattern_below10.png", width=3, height=6)
+
+ggplot(meth_levels_clusters_ordered,
+       aes(x = meth_exp_group, y = scale(mean_group), group = gene, fill = meth_exp_group)) +
+  stat_summary(aes(group = cluster), fun = mean, geom = "bar", linewidth = 2) +
+  theme_bw() +
+  facet_wrap(~cluster, ncol = 1, scales = "free_y") +
+  scale_fill_manual(values = c("skyblue3", "olivedrab4", "darkgreen")) +
+  scale_y_continuous(expand = expansion(mult = c(0.25, 0.25))) +
+  labs(x = "Ploidy Group",
+       y = "Normalized Mean Methylation",
+       color = "Cluster") +
+  theme(
+    strip.background = element_rect(fill = "white", color = "black", linewidth = 1),
+    strip.text = element_text(size = 10, face = "bold", color = "black"),
+    axis.title.x = element_text(margin = margin(t = 10, r = 0, b = 0, l = 0), size=10, face="bold")
+  )
+
+ggsave("data/figures/Directional_pattern_below10_barchart_scaled.png", width=3.25, height=6.5)
 ```
 
 ############# PATTERNS FOR STRING 
