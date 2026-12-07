@@ -22,7 +22,7 @@ library(ggplot2)
 library("RColorBrewer")
 library("tidyverse")
 library("ggpubr")
-library("DESeq2")
+library("DESeq2") #BiocManager::install("DESeq2")
 library("genefilter")
 library(Rmisc)
 library(lme4)
@@ -37,16 +37,13 @@ library(data.table)
 library(writexl)
 library(ggpmisc)
 library(multcomp)
-library("genefilter")
-library("DESeq2")
 library("RColorBrewer")
-library("WGCNA")
+library("WGCNA") 
 library("flashClust")
 library("gridExtra")
 library("ComplexHeatmap")
 library("goseq")
-library("dplyr")
-library("clusterProfiler")
+library("clusterProfiler") # BiocManager::install("clusterProfiler")
 library("pheatmap")
 library("magrittr")
 library("reshape2")
@@ -262,7 +259,17 @@ comparison_summary2 %>%
   
   stat_poly_line(linewidth=1) +
   scale_colour_manual(values = c("skyblue3", "olivedrab4", "darkgreen")) +
-  stat_poly_eq(vjust=0.1, hjust=0.2) +
+stat_poly_eq(
+  aes(label = paste(..eq.label.., ..rr.label.., sep = "~~")),
+  formula = y ~ x,
+  coef.digits = 2,
+  rr.digits = 2,
+  parse = TRUE,
+  label.x = "right",
+  label.y = "top",
+  hjust = 1,
+  vjust = 1.2
+) +
   
   # Add y-axis buffer of 0.2
   scale_y_continuous(limits = c(min(comparison_summary2$count) - 0.05,
